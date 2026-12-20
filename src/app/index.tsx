@@ -1,0 +1,68 @@
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors } from '../lib/theme';
+
+export default function Welcome() {
+  const router = useRouter();
+  return (
+    <LinearGradient colors={['#0F2A2E', colors.bg, colors.bg]} style={{ flex: 1 }}>
+      <SafeAreaView style={styles.wrap}>
+        <View style={{ alignItems: 'center' }}>
+          <LinearGradient colors={['#22D3EE', '#7C5CFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.logo}>
+            <Ionicons name="navigate" size={36} color="#fff" />
+          </LinearGradient>
+          <Text style={styles.brand}>Dashr</Text>
+          <Text style={styles.tag}>Live delivery tracking for customers and couriers.</Text>
+        </View>
+
+        <View style={{ gap: 14 }}>
+          <Choice
+            icon="bag-handle"
+            colors={['#F59E0B', '#F97316']}
+            title="I'm ordering"
+            text="Order food, groceries or a parcel and watch it move on the map."
+            onPress={() => router.push('/customer')}
+          />
+          <Choice
+            icon="bicycle"
+            colors={['#22D3EE', '#7C5CFF']}
+            title="I'm delivering"
+            text="Go online, accept jobs and navigate pickup to drop-off."
+            onPress={() => router.push('/courier')}
+          />
+        </View>
+        <Text style={styles.note}>Concept app by Taje Thomas · Kingston, Jamaica sample data · demo runs 8× faster</Text>
+      </SafeAreaView>
+    </LinearGradient>
+  );
+}
+
+function Choice({ icon, colors: c, title, text, onPress }: { icon: keyof typeof Ionicons.glyphMap; colors: [string, string]; title: string; text: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && { transform: [{ scale: 0.98 }] }]}>
+      <LinearGradient colors={c} style={styles.cardIcon} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+        <Ionicons name={icon} size={28} color="#fff" />
+      </LinearGradient>
+      <View style={{ flex: 1, marginLeft: 16 }}>
+        <Text style={styles.cardTitle}>{title}</Text>
+        <Text style={styles.cardText}>{text}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flex: 1, padding: 24, justifyContent: 'space-around', maxWidth: 520, width: '100%', alignSelf: 'center' },
+  logo: { width: 76, height: 76, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  brand: { color: colors.text, fontSize: 40, fontWeight: '900', marginTop: 14, letterSpacing: -1 },
+  tag: { color: colors.textDim, fontSize: 15, marginTop: 6, textAlign: 'center' },
+  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 24, padding: 18, borderWidth: 1, borderColor: colors.border },
+  cardIcon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
+  cardText: { color: colors.textDim, fontSize: 13, marginTop: 4, lineHeight: 18 },
+  note: { color: colors.textMuted, fontSize: 12, textAlign: 'center' },
+});

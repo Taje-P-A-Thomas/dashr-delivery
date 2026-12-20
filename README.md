@@ -1,0 +1,69 @@
+# Dashr · live delivery tracking (concept app)
+
+A two-sided delivery app for **Android, iPhone and web** from one React Native codebase: customers watch their order move on a live map, couriers accept jobs and navigate pickup to drop-off.
+Concept project by **Taje Thomas**. Merchants, couriers and orders are made up; the map, GPS and routing maths are real. Sample data is set in Kingston, Jamaica.
+
+| Customer tracking | Courier request | Courier navigation |
+|---|---|---|
+| ![Track](docs/screenshots/04-track-way.png) | ![Offer](docs/screenshots/06-courier-offer.png) | ![Navigate](docs/screenshots/07-courier-nav.png) |
+
+## Features
+**Customer**
+- Order food, groceries or a parcel in one tap
+- Live map: courier marker glides along the route and turns with the road, remaining route highlighted (amber to the store, cyan to you)
+- ETA and distance that count down, a 4-step progress tracker, courier card with vehicle, plate and rating
+- Push notifications at each stage (courier assigned, picked up, arrived) plus haptics
+- Confirm delivery and rate the courier; history is saved on the device
+
+**Courier**
+- Go online/offline, incoming job requests with a 20-second countdown, payout, distance and both stops
+- Turn-by-turn style flow: head to pickup → collect (checklist) → deliver → complete, with earnings and tips for the day
+- Real GPS: your phone's position is shown as the blue dot (expo-location), recenter button
+- Auto-drive demo mode moves the courier for you; switch it off to step through manually
+
+## Tech
+| Layer | Choice |
+|---|---|
+| App | React Native 0.88, Expo SDK 58, TypeScript (strict) |
+| Navigation | Expo Router (file-based) |
+| Map | Leaflet 1.9 inlined into a WebView (native) / iframe (web) with CARTO dark tiles from OpenStreetMap. No Google Maps API key, works in Expo Go, APKs and the browser |
+| Location | expo-location (`watchPositionAsync`) |
+| Simulation | `DeliveryProvider`: a 4 Hz engine that moves couriers along polylines (haversine distance, bearing, interpolation in `lib/geo.ts`) |
+| Native APIs | expo-notifications, expo-haptics |
+| Storage | AsyncStorage (order history, earnings) |
+| Builds | GitHub Actions APK workflow, EAS profiles, static web export (Vercel) |
+
+## Architecture
+```
+Screens (customer/*, courier/*)
+   │ useDelivery()
+   ▼
+DeliveryProvider ── tick every 250 ms ──► order & courier state machines
+   │                                      placed → to_pickup → at_pickup → on_the_way → arrived → delivered
+   ▼
+LiveMap (state in, JSON out)  ──►  WebView/iframe running Leaflet
+   routes · markers · fit · recenter     window.__apply(state)
+```
+The map is a pure "state in" component, so swapping the simulator for a real backend (WebSocket courier positions, a routing API) changes only the provider.
+
+## Run it
+```bash
+npm install
+npx expo start          # scan the QR code with Expo Go
+npx expo start --web
+```
+The map tiles load from the internet; with no connection the map shows a grid and the routes still draw.
+
+## Installable builds
+- **Android APK**: built automatically by `.github/workflows/android-apk.yml` on every push to `main`, attached to the `latest-apk` release.
+- EAS: `npx eas-cli@latest build -p android --profile preview` (APK) or `-p ios` (Apple Developer account needed).
+
+## Layout
+```
+src/app/index.tsx               choose customer or courier
+src/app/customer/               home, track/[id]
+src/app/courier/index.tsx       online, requests, navigation, earnings
+src/components/LiveMap*.tsx     Leaflet bridge (native + web)
+src/lib/                        geo maths, simulation store, places, notifications
+scripts/build-leaflet.js        inlines Leaflet so no CDN is needed
+```

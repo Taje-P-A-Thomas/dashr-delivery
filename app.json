@@ -1,17 +1,22 @@
 {
   "expo": {
-    "name": "dashr",
-    "slug": "dashr",
+    "name": "Dashr",
+    "slug": "dashr-delivery",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "scheme": "dashr",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B0B14",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tajethomas.dashr",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
     },
     "android": {
+      "package": "com.tajethomas.dashr",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#22D3EE",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,7 +24,19 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "Dashr · live delivery tracking concept",
+      "themeColor": "#0B0B14"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#0B0B14" }],
+      ["expo-notifications", { "color": "#22D3EE" }],
+      ["expo-location", { "locationWhenInUsePermission": "Dashr shows your position on the courier map." }]
+    ],
+    "experiments": { "typedRoutes": true }
   }
 }
