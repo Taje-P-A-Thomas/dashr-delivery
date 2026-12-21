@@ -15,7 +15,7 @@ export default function Welcome() {
             <Ionicons name="navigate" size={36} color="#fff" />
           </LinearGradient>
           <Text style={styles.brand}>Parcelwise</Text>
-          <Text style={styles.sub}>DRIVER</Text>
+          <Text style={styles.sub}>COURIER</Text>
           <Text style={styles.tag}>Live delivery tracking for Parcelwise couriers and customers.</Text>
         </View>
 

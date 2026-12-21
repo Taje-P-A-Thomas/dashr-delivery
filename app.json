@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Parcelwise Driver",
-    "slug": "parcelwise-driver",
+    "name": "Parcelwise Courier",
+    "slug": "parcelwise-courier",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -29,7 +29,7 @@
       "favicon": "./assets/favicon.png",
       "output": "single",
       "bundler": "metro",
-      "name": "Parcelwise Driver \u00b7 live delivery tracking concept",
+      "name": "Parcelwise Courier \u00b7 live delivery tracking concept",
       "themeColor": "#0B0B14"
     },
     "plugins": [
@@ -52,7 +52,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Parcelwise Driver shows your position on the courier map."
+          "locationWhenInUsePermission": "Parcelwise Courier shows your position on the courier map."
         }
       ]
     ],
