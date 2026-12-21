@@ -1,20 +1,22 @@
 {
   "expo": {
-    "name": "Dashr",
-    "slug": "dashr-delivery",
+    "name": "Parcelwise Driver",
+    "slug": "parcelwise-driver",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "dashr",
+    "scheme": "parcelwise",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B0B14",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.tajethomas.dashr",
-      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+      "bundleIdentifier": "com.tajethomas.parcelwise",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
-      "package": "com.tajethomas.dashr",
+      "package": "com.tajethomas.parcelwise",
       "adaptiveIcon": {
         "backgroundColor": "#22D3EE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -27,16 +29,35 @@
       "favicon": "./assets/favicon.png",
       "output": "single",
       "bundler": "metro",
-      "name": "Dashr · live delivery tracking concept",
+      "name": "Parcelwise Driver \u00b7 live delivery tracking concept",
       "themeColor": "#0B0B14"
     },
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 160, "backgroundColor": "#0B0B14" }],
-      ["expo-notifications", { "color": "#22D3EE" }],
-      ["expo-location", { "locationWhenInUsePermission": "Dashr shows your position on the courier map." }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#0B0B14"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#22D3EE"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Parcelwise Driver shows your position on the courier map."
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }

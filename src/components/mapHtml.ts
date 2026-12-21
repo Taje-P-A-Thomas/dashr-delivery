@@ -44,6 +44,6 @@ window.__apply=function(s){
   if(s.recenter&&s.recenter!==window.__rc){window.__rc=s.recenter;userMoved=false;var t=marks[s.recenterTarget||s.follow];if(t)map.setView(t.getLatLng(),16,{animate:true})}
 };
 window.__ready=true;
-if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage('ready')}else if(window.parent!==window){window.parent.postMessage('dashr-map-ready','*')}
+if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage('ready')}else if(window.parent!==window){window.parent.postMessage('parcelwise-map-ready','*')}
 </script></body></html>`;
 }

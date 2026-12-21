@@ -1,4 +1,6 @@
-# Dashr · live delivery tracking (concept app)
+# Parcelwise Driver · live delivery tracking (concept app)
+
+The driver and tracking app for Parcelwise, Taje Thomas's concept courier brand. It was called Dashr until December 2026.
 
 A two-sided delivery app for **Android, iPhone and web** from one React Native codebase: customers watch their order move on a live map, couriers accept jobs and navigate pickup to drop-off.
 Concept project by **Taje Thomas**. Merchants, couriers and orders are made up; the map, GPS and routing maths are real. Sample data is set in Kingston, Jamaica.
@@ -70,7 +72,7 @@ scripts/build-leaflet.js        inlines Leaflet so no CDN is needed
 
 ## Try it on any phone
 
-Anyone can use the web version on an iPhone or Android phone, with nothing to install: open https://dashr-delivery.vercel.app in Safari or Chrome, then tap **Share > Add to Home Screen** (iPhone) or **Install app** (Android). It then opens full screen from its own icon, like an installed app.
+Anyone can use the web version on an iPhone or Android phone, with nothing to install: open https://parcelwise-driver.vercel.app in Safari or Chrome, then tap **Share > Add to Home Screen** (iPhone) or **Install app** (Android). It then opens full screen from its own icon, like an installed app.
 
 On Android you can also install the real app: download it from https://taje-app-downloads.vercel.app, open the file and tap **Install**.
 

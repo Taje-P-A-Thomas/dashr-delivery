@@ -37,7 +37,7 @@ type Store = {
 };
 
 const Ctx = createContext<Store | null>(null);
-const KEY = 'dashr:v1';
+const KEY = 'parcelwise:v1';
 
 export function DeliveryProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);

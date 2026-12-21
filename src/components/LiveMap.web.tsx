@@ -21,7 +21,7 @@ export function LiveMap({ state, center, zoom = 14, bottomPad = 320 }: { state: 
 
   useEffect(push, [json]);
   useEffect(() => {
-    const onMsg = (e: MessageEvent) => { if (e.data === 'dashr-map-ready') push(); };
+    const onMsg = (e: MessageEvent) => { if (e.data === 'parcelwise-map-ready') push(); };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
   }, []);

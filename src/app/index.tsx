@@ -14,8 +14,9 @@ export default function Welcome() {
           <LinearGradient colors={['#22D3EE', '#7C5CFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.logo}>
             <Ionicons name="navigate" size={36} color="#fff" />
           </LinearGradient>
-          <Text style={styles.brand}>Dashr</Text>
-          <Text style={styles.tag}>Live delivery tracking for customers and couriers.</Text>
+          <Text style={styles.brand}>Parcelwise</Text>
+          <Text style={styles.sub}>DRIVER</Text>
+          <Text style={styles.tag}>Live delivery tracking for Parcelwise couriers and customers.</Text>
         </View>
 
         <View style={{ gap: 14 }}>
@@ -59,6 +60,7 @@ const styles = StyleSheet.create({
   wrap: { flex: 1, padding: 24, justifyContent: 'space-around', maxWidth: 520, width: '100%', alignSelf: 'center' },
   logo: { width: 76, height: 76, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   brand: { color: colors.text, fontSize: 40, fontWeight: '900', marginTop: 14, letterSpacing: -1 },
+  sub: { color: '#22D3EE', fontSize: 13, fontWeight: '800', letterSpacing: 4, marginTop: 2 },
   tag: { color: colors.textDim, fontSize: 15, marginTop: 6, textAlign: 'center' },
   card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 24, padding: 18, borderWidth: 1, borderColor: colors.border },
   cardIcon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
