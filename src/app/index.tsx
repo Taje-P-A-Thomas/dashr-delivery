@@ -1,25 +1,26 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../lib/theme';
+import { FadeIn, PressScale } from '../components/Motion';
 
 export default function Welcome() {
   const router = useRouter();
   return (
     <LinearGradient colors={['#0F2A2E', colors.bg, colors.bg]} style={{ flex: 1 }}>
       <SafeAreaView style={styles.wrap}>
-        <View style={{ alignItems: 'center' }}>
+        <FadeIn style={{ alignItems: 'center' }}>
           <LinearGradient colors={['#22D3EE', '#7C5CFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.logo}>
             <Ionicons name="navigate" size={36} color="#fff" />
           </LinearGradient>
           <Text style={styles.brand}>Parcelwise</Text>
           <Text style={styles.sub}>COURIER</Text>
           <Text style={styles.tag}>Live delivery tracking for Parcelwise couriers and customers.</Text>
-        </View>
+        </FadeIn>
 
-        <View style={{ gap: 14 }}>
+        <FadeIn delay={150} style={{ gap: 14 }}>
           <Choice
             icon="bag-handle"
             colors={['#F59E0B', '#F97316']}
@@ -34,7 +35,7 @@ export default function Welcome() {
             text="Go online, accept jobs and navigate pickup to drop-off."
             onPress={() => router.push('/courier')}
           />
-        </View>
+        </FadeIn>
         <Text style={styles.note}>Concept app by Taje Thomas · Kingston, Jamaica sample data · demo runs 8× faster</Text>
       </SafeAreaView>
     </LinearGradient>
@@ -43,7 +44,7 @@ export default function Welcome() {
 
 function Choice({ icon, colors: c, title, text, onPress }: { icon: keyof typeof Ionicons.glyphMap; colors: [string, string]; title: string; text: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && { transform: [{ scale: 0.98 }] }]}>
+    <PressScale onPress={onPress} style={styles.card}>
       <LinearGradient colors={c} style={styles.cardIcon} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
         <Ionicons name={icon} size={28} color="#fff" />
       </LinearGradient>
@@ -52,7 +53,7 @@ function Choice({ icon, colors: c, title, text, onPress }: { icon: keyof typeof 
         <Text style={styles.cardText}>{text}</Text>
       </View>
       <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
-    </Pressable>
+    </PressScale>
   );
 }
 

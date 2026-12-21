@@ -10,6 +10,7 @@ Concept project by **Taje Thomas**. Merchants, couriers and orders are made up; 
 | ![Track](docs/screenshots/04-track-way.png) | ![Offer](docs/screenshots/06-courier-offer.png) | ![Navigate](docs/screenshots/07-courier-nav.png) |
 
 ## Features
+- **Motion:** screens slide in, lists and cards ease in one after another, and buttons spring under your finger.
 **Customer**
 - Order food, groceries or a parcel in one tap
 - Live map: courier marker glides along the route and turns with the road, remaining route highlighted (amber to the store, cyan to you)

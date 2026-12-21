@@ -9,6 +9,7 @@ import { jobs } from '../../lib/places';
 import { DEMO_FACTOR, SPEED, fullRoute, jobById, useDelivery, type Order } from '../../lib/store';
 import { colors } from '../../lib/theme';
 import { STATUS_LABEL, etaMinutes } from '../../lib/orderUi';
+import { FadeIn, PressScale } from '../../components/Motion';
 
 const KIND: Record<string, { icon: keyof typeof Ionicons.glyphMap; colors: [string, string]; label: string }> = {
   food: { icon: 'fast-food', colors: ['#F59E0B', '#F97316'], label: 'Food' },
@@ -38,15 +39,17 @@ export default function CustomerHome() {
         <Text style={styles.h1}>What can we bring you?</Text>
 
         <View style={styles.cats}>
-          {jobs.map((j) => {
+          {jobs.map((j, i) => {
             const k = KIND[j.kind];
             return (
-              <Pressable key={j.id} onPress={() => order(j.id)} style={({ pressed }) => [styles.cat, pressed && { opacity: 0.85 }]}>
+              <FadeIn key={j.id} index={i} style={{ flex: 1 }}>
+              <PressScale onPress={() => order(j.id)} style={styles.cat} scaleTo={0.94}>
                 <LinearGradient colors={k.colors} style={styles.catIcon} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
                   <Ionicons name={k.icon} size={26} color="#fff" />
                 </LinearGradient>
                 <Text style={styles.catLabel}>{k.label}</Text>
-              </Pressable>
+              </PressScale>
+              </FadeIn>
             );
           })}
         </View>
@@ -116,7 +119,7 @@ const styles = StyleSheet.create({
   locText: { color: colors.text, fontWeight: '600', fontSize: 13 },
   h1: { color: colors.text, fontSize: 30, fontWeight: '900', marginTop: 18, letterSpacing: -0.5 },
   cats: { flexDirection: 'row', gap: 12, marginTop: 18 },
-  cat: { flex: 1, backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 18, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
+  cat: { backgroundColor: colors.surface, borderRadius: 22, paddingVertical: 18, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
   catIcon: { width: 54, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   catLabel: { color: colors.text, fontWeight: '700', marginTop: 10 },
   section: { color: colors.textMuted, fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, marginTop: 28, marginBottom: 10 },
