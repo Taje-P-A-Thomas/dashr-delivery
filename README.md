@@ -2,6 +2,8 @@
 
 The courier and tracking app for Parcelwise, Taje Thomas's concept courier brand. It was called Dashr until December 2026.
 
+Live web version: https://parcelwise-courier.vercel.app
+
 A two-sided delivery app for **Android, iPhone and web** from one React Native codebase: customers watch their order move on a live map, couriers accept jobs and navigate pickup to drop-off.
 Concept project by **Taje Thomas**. Merchants, couriers and orders are made up; the map, GPS and routing maths are real. Sample data is set in Kingston, Jamaica.
 
