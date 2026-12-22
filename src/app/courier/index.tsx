@@ -120,7 +120,7 @@ export default function Courier() {
             )}
             <View style={styles.autoRow}>
               <Text style={styles.small}>Auto-drive (demo)</Text>
-              <Switch value={autoDrive} onValueChange={setAutoDrive} trackColor={{ true: colors.accent, false: colors.surface2 }} thumbColor="#fff" />
+              <Switch accessibilityLabel="Auto-drive the demo" value={autoDrive} onValueChange={setAutoDrive} trackColor={{ true: colors.accent, false: colors.surface2 }} thumbColor="#fff" />
             </View>
             <Pressable onPress={advanceCourier}>
               <LinearGradient colors={[PHASE[active.phase].color, '#7C5CFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cta}>
@@ -174,9 +174,9 @@ const styles = StyleSheet.create({
   topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(21,21,36,0.92)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
   earn: { alignItems: 'center', backgroundColor: 'rgba(21,21,36,0.92)', paddingHorizontal: 16, paddingVertical: 6, borderRadius: 18, borderWidth: 1, borderColor: colors.border },
-  earnLabel: { color: colors.textMuted, fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
+  earnLabel: { color: colors.textMuted, fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1 },
   earnValue: { color: colors.text, fontSize: 20, fontWeight: '900' },
-  earnSub: { color: colors.textDim, fontSize: 10 },
+  earnSub: { color: colors.textDim, fontSize: 11 },
   gps: { position: 'absolute', alignSelf: 'center', color: colors.textDim, fontSize: 12, backgroundColor: 'rgba(21,21,36,0.92)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10, overflow: 'hidden' },
   panel: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20, borderWidth: 1, borderColor: colors.border, elevation: 20 },
   phase: { color: colors.accent2, fontSize: 13, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.8 },
