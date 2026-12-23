@@ -6,6 +6,7 @@ export function mapHtml(center: [number, number], zoom: number, bottomPad: numbe
 <style>${LEAFLET_CSS}
 html,body,#map{margin:0;height:100%;width:100%;background:#0E0F17}
 #map.offline{background-color:#0E0F17;background-image:linear-gradient(rgba(124,92,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(124,92,255,.07) 1px,transparent 1px);background-size:36px 36px}
+.pw-tiles{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.6)}
 .leaflet-control-attribution{background:rgba(14,15,23,.7)!important;color:#7a7f99!important;font:10px system-ui}
 .leaflet-control-attribution a{color:#9aa0bd!important}
 .leaflet-control-zoom{display:none}
@@ -20,7 +21,7 @@ html,body,#map{margin:0;height:100%;width:100%;background:#0E0F17}
 <script>${LEAFLET_JS}</script>
 <script>
 var map=L.map('map',{zoomControl:false,attributionControl:true}).setView([${center[0]},${center[1]}],${zoom});
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'&copy; OpenStreetMap contributors &copy; CARTO'}).on('tileerror',function(){document.getElementById('map').classList.add('offline')}).on('tileload',function(){document.getElementById('map').classList.remove('offline')}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,className:'pw-tiles',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).on('tileerror',function(){document.getElementById('map').classList.add('offline')}).on('tileload',function(){document.getElementById('map').classList.remove('offline')}).addTo(map);
 var lines={},marks={},fitKey=null,follow=null,userMoved=false;
 map.on('dragstart',function(){userMoved=true});
 function icon(m){

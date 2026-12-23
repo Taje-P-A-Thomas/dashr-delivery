@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar } from '../../../components/Avatar';
 import { LiveMap, type MapState } from '../../../components/LiveMap';
@@ -23,7 +24,7 @@ export default function Track() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { orders, confirmDelivery, rate } = useDelivery();
+  const { orders, confirmDelivery, rate, loaded } = useDelivery();
   const [toast, setToast] = useState('');
   const [showItems, setShowItems] = useState(false);
   const order = orders.find((o) => o.id === id);
@@ -31,6 +32,9 @@ export default function Track() {
   const job = order ? jobById(order.jobId) : null;
   const route = useMemo(() => (job ? fullRoute(job) : []), [job?.id]);
 
+  if (!loaded) {
+    return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.accent} accessibilityLabel="Loading your order" /></View>;
+  }
   if (!order || !job) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>

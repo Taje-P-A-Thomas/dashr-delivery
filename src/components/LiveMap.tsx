@@ -31,7 +31,7 @@ export function LiveMap({ state, center, zoom = 14, bottomPad = 320 }: Props) {
       <WebView
         ref={ref}
         originWhitelist={['*']}
-        source={{ html }}
+        source={{ html, baseUrl: 'https://parcelwise-courier.vercel.app/' }}
         style={{ flex: 1, backgroundColor: '#0E0F17' }}
         onMessage={(e: { nativeEvent: { data: string } }) => {
           if (e.nativeEvent.data === 'ready') {

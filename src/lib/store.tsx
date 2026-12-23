@@ -33,10 +33,40 @@ type Store = {
   advanceCourier: () => void;
   earnings: { today: number; trips: number; tips: number };
   autoDrive: boolean;
+  loaded: boolean;
   setAutoDrive: (v: boolean) => void;
 };
 
 const Ctx = createContext<Store | null>(null);
+
+/** Moves an in-flight order on by the seconds the app was closed, so a reload keeps the delivery where it should be. */
+function catchUp(o: Order, seconds: number): Order {
+  if (o.status === 'delivered' || o.status === 'arrived' || seconds <= 0) return o;
+  const job = jobById(o.jobId);
+  if (!job) return o;
+  const pickupAt = routeLength(job.toPickup);
+  const total = routeLength(fullRoute(job));
+  let { metres, dwell } = o;
+  let status: OrderStatus = o.status;
+  let left = seconds;
+  if (status === 'placed') status = 'to_pickup';
+  if (status === 'to_pickup') {
+    const need = (pickupAt - metres) / (SPEED * DEMO_FACTOR);
+    if (left < need) return { ...o, status, metres: metres + left * SPEED * DEMO_FACTOR };
+    left -= need; metres = pickupAt; status = 'at_pickup'; dwell = 0;
+  }
+  if (status === 'at_pickup') {
+    const need = DWELL - dwell;
+    if (left < need) return { ...o, status, metres, dwell: dwell + left };
+    left -= need; status = 'on_the_way';
+  }
+  if (status === 'on_the_way') {
+    const need = (total - metres) / (SPEED * DEMO_FACTOR);
+    if (left < need) return { ...o, status, metres: metres + left * SPEED * DEMO_FACTOR, dwell };
+    metres = total; status = 'arrived';
+  }
+  return { ...o, status, metres, dwell };
+}
 const KEY = 'parcelwise:v1';
 
 export function DeliveryProvider({ children }: { children: ReactNode }) {
@@ -55,8 +85,9 @@ export function DeliveryProvider({ children }: { children: ReactNode }) {
       if (raw) {
         try {
           const s = JSON.parse(raw);
-          // finished orders come back; anything in flight restarts cleanly
-          setOrders((s.orders || []).filter((o: Order) => o.status === 'delivered'));
+          // every order comes back; one still on its way catches up on the time the app was closed
+          const away = Math.max(0, (Date.now() - (s.savedAt || Date.now())) / 1000);
+          setOrders((s.orders || []).map((o: Order) => catchUp(o, away)));
           if (s.earnings) setEarnings(s.earnings);
         } catch { /* fresh start */ }
       }
@@ -65,7 +96,7 @@ export function DeliveryProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (loaded) AsyncStorage.setItem(KEY, JSON.stringify({ orders, earnings })).catch(() => {});
+    if (loaded) AsyncStorage.setItem(KEY, JSON.stringify({ orders, earnings, savedAt: Date.now() })).catch(() => {});
   }, [orders, earnings, loaded]);
 
   // ---- customer simulation ------------------------------------------------
@@ -182,8 +213,8 @@ export function DeliveryProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ orders, placeOrder, confirmDelivery, rate, online, setOnline, offer, acceptOffer, declineOffer, active, advanceCourier, earnings, autoDrive, setAutoDrive }),
-    [orders, placeOrder, confirmDelivery, rate, online, setOnline, offer, acceptOffer, declineOffer, active, advanceCourier, earnings, autoDrive],
+    () => ({ orders, placeOrder, confirmDelivery, rate, online, setOnline, offer, acceptOffer, declineOffer, active, advanceCourier, earnings, autoDrive, setAutoDrive, loaded }),
+    [orders, placeOrder, confirmDelivery, rate, online, setOnline, offer, acceptOffer, declineOffer, active, advanceCourier, earnings, autoDrive, loaded],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
