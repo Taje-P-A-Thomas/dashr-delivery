@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../lib/theme';
 import { FadeIn, PressScale } from '../components/Motion';
+import { Image as RNImage } from 'react-native';
 
 export default function Welcome() {
   const router = useRouter();
@@ -12,9 +13,7 @@ export default function Welcome() {
     <LinearGradient colors={['#0F2A2E', colors.bg, colors.bg]} style={{ flex: 1 }}>
       <SafeAreaView style={styles.wrap}>
         <FadeIn style={{ alignItems: 'center' }}>
-          <LinearGradient colors={['#22D3EE', '#7C5CFF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.logo}>
-            <Ionicons name="navigate" size={36} color="#fff" />
-          </LinearGradient>
+          <RNImage source={require('../../assets/logo.png')} style={styles.logo} accessibilityLabel="Parcelwise Courier logo" />
           <Text style={styles.brand}>Parcelwise</Text>
           <Text style={styles.sub}>COURIER</Text>
           <Text style={styles.tag}>Live delivery tracking for Parcelwise couriers and customers.</Text>
@@ -59,12 +58,12 @@ function Choice({ icon, colors: c, title, text, onPress }: { icon: keyof typeof 
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, padding: 24, justifyContent: 'space-around', maxWidth: 520, width: '100%', alignSelf: 'center' },
-  logo: { width: 76, height: 76, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 76, height: 76, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   brand: { color: colors.text, fontSize: 40, fontWeight: '900', marginTop: 14, letterSpacing: -1 },
   sub: { color: '#22D3EE', fontSize: 13, fontWeight: '800', letterSpacing: 4, marginTop: 2 },
   tag: { color: colors.textDim, fontSize: 15, marginTop: 6, textAlign: 'center' },
-  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 24, padding: 18, borderWidth: 1, borderColor: colors.border },
-  cardIcon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 14, padding: 18, borderWidth: 1, borderColor: colors.border },
+  cardIcon: { width: 56, height: 56, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   cardText: { color: colors.textDim, fontSize: 13, marginTop: 4, lineHeight: 18 },
   note: { color: colors.textMuted, fontSize: 12, textAlign: 'center' },
