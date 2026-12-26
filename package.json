@@ -26,7 +26,10 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "leaflet": "1.9",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -36,7 +39,11 @@
     "web": "expo start --web",
     "build:web": "expo export -p web",
     "typecheck": "tsc --noEmit",
-    "build:leaflet": "node scripts/build-leaflet.js"
+    "build:leaflet": "node scripts/build-leaflet.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --import ./tests/support/register.mjs --test \"tests/**/*.test.mjs\""
   },
   "private": true
 }
