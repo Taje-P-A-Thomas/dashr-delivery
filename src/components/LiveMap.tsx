@@ -9,9 +9,29 @@ const WebView = RNWebView as unknown as ComponentType<Record<string, unknown> & 
 import type { LatLng } from '../lib/geo';
 import { mapHtml } from './mapHtml';
 
-export type MapRoute = { id: string; points: LatLng[]; color: string; weight?: number; opacity?: number; dashed?: boolean };
-export type MapMarker = { id: string; pos: LatLng; kind: 'courier' | 'pickup' | 'drop' | 'user'; heading?: number; label?: string };
-export type MapState = { routes?: MapRoute[]; markers?: MapMarker[]; fit?: { key: string; points: LatLng[] }; follow?: string; recenter?: number; recenterTarget?: string };
+export type MapRoute = {
+  id: string;
+  points: LatLng[];
+  color: string;
+  weight?: number;
+  opacity?: number;
+  dashed?: boolean;
+};
+export type MapMarker = {
+  id: string;
+  pos: LatLng;
+  kind: 'courier' | 'pickup' | 'drop' | 'user';
+  heading?: number;
+  label?: string;
+};
+export type MapState = {
+  routes?: MapRoute[];
+  markers?: MapMarker[];
+  fit?: { key: string; points: LatLng[] };
+  follow?: string;
+  recenter?: number;
+  recenterTarget?: string;
+};
 
 type Props = { state: MapState; center: LatLng; zoom?: number; bottomPad?: number };
 

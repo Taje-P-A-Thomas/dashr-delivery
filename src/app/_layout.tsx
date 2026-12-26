@@ -9,7 +9,13 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <DeliveryProvider>
         <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.bg },
+            animation: 'slide_from_right',
+          }}
+        />
       </DeliveryProvider>
     </SafeAreaProvider>
   );

@@ -10,7 +10,17 @@ export const DEMO_FACTOR = 8; // the demo plays 8x faster than real life
 const DWELL = 5; // seconds at the pickup (demo time)
 
 export type OrderStatus = 'placed' | 'to_pickup' | 'at_pickup' | 'on_the_way' | 'arrived' | 'delivered';
-export type Order = { id: string; jobId: string; status: OrderStatus; placedAt: number; metres: number; dwell: number; courier: number; rating?: number; deliveredAt?: number };
+export type Order = {
+  id: string;
+  jobId: string;
+  status: OrderStatus;
+  placedAt: number;
+  metres: number;
+  dwell: number;
+  courier: number;
+  rating?: number;
+  deliveredAt?: number;
+};
 
 export type CourierPhase = 'to_pickup' | 'at_pickup' | 'to_drop' | 'at_drop';
 export type CourierJob = { jobId: string; phase: CourierPhase; metres: number; acceptedAt: number };
@@ -53,17 +63,22 @@ function catchUp(o: Order, seconds: number): Order {
   if (status === 'to_pickup') {
     const need = (pickupAt - metres) / (SPEED * DEMO_FACTOR);
     if (left < need) return { ...o, status, metres: metres + left * SPEED * DEMO_FACTOR };
-    left -= need; metres = pickupAt; status = 'at_pickup'; dwell = 0;
+    left -= need;
+    metres = pickupAt;
+    status = 'at_pickup';
+    dwell = 0;
   }
   if (status === 'at_pickup') {
     const need = DWELL - dwell;
     if (left < need) return { ...o, status, metres, dwell: dwell + left };
-    left -= need; status = 'on_the_way';
+    left -= need;
+    status = 'on_the_way';
   }
   if (status === 'on_the_way') {
     const need = (total - metres) / (SPEED * DEMO_FACTOR);
     if (left < need) return { ...o, status, metres: metres + left * SPEED * DEMO_FACTOR, dwell };
-    metres = total; status = 'arrived';
+    metres = total;
+    status = 'arrived';
   }
   return { ...o, status, metres, dwell };
 }
@@ -89,7 +104,9 @@ export function DeliveryProvider({ children }: { children: ReactNode }) {
           const away = Math.max(0, (Date.now() - (s.savedAt || Date.now())) / 1000);
           setOrders((s.orders || []).map((o: Order) => catchUp(o, away)));
           if (s.earnings) setEarnings(s.earnings);
-        } catch { /* fresh start */ }
+        } catch {
+          /* fresh start */
+        }
       }
       setLoaded(true);
     });
@@ -116,7 +133,10 @@ export function DeliveryProvider({ children }: { children: ReactNode }) {
             if (Date.now() - o.placedAt > 3500) status = 'to_pickup';
           } else if (status === 'to_pickup') {
             metres = Math.min(pickupAt, metres + step);
-            if (metres >= pickupAt) { status = 'at_pickup'; dwell = 0; }
+            if (metres >= pickupAt) {
+              status = 'at_pickup';
+              dwell = 0;
+            }
           } else if (status === 'at_pickup') {
             dwell += 0.25;
             if (dwell >= DWELL) status = 'on_the_way';
@@ -139,7 +159,18 @@ export function DeliveryProvider({ children }: { children: ReactNode }) {
 
   const placeOrder = useCallback((jobId: string) => {
     const id = 'o' + Date.now().toString(36);
-    setOrders((l) => [{ id, jobId, status: 'placed', placedAt: Date.now(), metres: 0, dwell: 0, courier: Math.floor(Math.random() * couriers.length) }, ...l]);
+    setOrders((l) => [
+      {
+        id,
+        jobId,
+        status: 'placed',
+        placedAt: Date.now(),
+        metres: 0,
+        dwell: 0,
+        courier: Math.floor(Math.random() * couriers.length),
+      },
+      ...l,
+    ]);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     return id;
   }, []);
@@ -147,7 +178,10 @@ export function DeliveryProvider({ children }: { children: ReactNode }) {
   const confirmDelivery = useCallback((id: string) => {
     setOrders((l) => l.map((o) => (o.id === id ? { ...o, status: 'delivered', deliveredAt: Date.now() } : o)));
   }, []);
-  const rate = useCallback((id: string, stars: number) => setOrders((l) => l.map((o) => (o.id === id ? { ...o, rating: stars } : o))), []);
+  const rate = useCallback(
+    (id: string, stars: number) => setOrders((l) => l.map((o) => (o.id === id ? { ...o, rating: stars } : o))),
+    [],
+  );
 
   // ---- courier simulation -------------------------------------------------
   useEffect(() => {
@@ -213,8 +247,39 @@ export function DeliveryProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ orders, placeOrder, confirmDelivery, rate, online, setOnline, offer, acceptOffer, declineOffer, active, advanceCourier, earnings, autoDrive, setAutoDrive, loaded }),
-    [orders, placeOrder, confirmDelivery, rate, online, setOnline, offer, acceptOffer, declineOffer, active, advanceCourier, earnings, autoDrive, loaded],
+    () => ({
+      orders,
+      placeOrder,
+      confirmDelivery,
+      rate,
+      online,
+      setOnline,
+      offer,
+      acceptOffer,
+      declineOffer,
+      active,
+      advanceCourier,
+      earnings,
+      autoDrive,
+      setAutoDrive,
+      loaded,
+    }),
+    [
+      orders,
+      placeOrder,
+      confirmDelivery,
+      rate,
+      online,
+      setOnline,
+      offer,
+      acceptOffer,
+      declineOffer,
+      active,
+      advanceCourier,
+      earnings,
+      autoDrive,
+      loaded,
+    ],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

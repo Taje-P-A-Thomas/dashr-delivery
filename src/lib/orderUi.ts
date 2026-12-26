@@ -16,4 +16,3 @@ export function etaMinutes(o: Order) {
   const dwell = o.status === 'placed' || o.status === 'to_pickup' || o.status === 'at_pickup' ? 3 : 0;
   return left / SPEED / 60 + dwell;
 }
-

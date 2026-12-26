@@ -13,8 +13,17 @@ export default function Welcome() {
     <LinearGradient colors={['#0F2A2E', colors.bg, colors.bg]} style={{ flex: 1 }}>
       <SafeAreaView style={styles.wrap}>
         <FadeIn style={{ alignItems: 'center' }}>
-          <RNImage source={require('../../assets/logo.png')} style={styles.logo} accessibilityLabel="Parcelwise Courier logo" />
-          <View accessible accessibilityRole="header" accessibilityLabel="Parcelwise Courier" style={{ alignItems: 'center' }}>
+          <RNImage
+            source={require('../../assets/logo.png')}
+            style={styles.logo}
+            accessibilityLabel="Parcelwise Courier logo"
+          />
+          <View
+            accessible
+            accessibilityRole="header"
+            accessibilityLabel="Parcelwise Courier"
+            style={{ alignItems: 'center' }}
+          >
             <Text style={styles.brand}>Parcelwise</Text>
             <Text style={styles.sub}>COURIER</Text>
           </View>
@@ -37,13 +46,27 @@ export default function Welcome() {
             onPress={() => router.push('/courier')}
           />
         </FadeIn>
-        <Text style={styles.note}>Concept app by Taje Thomas · Kingston, Jamaica sample data · demo runs 8× faster</Text>
+        <Text style={styles.note}>
+          Concept app by Taje Thomas · Kingston, Jamaica sample data · demo runs 8× faster
+        </Text>
       </SafeAreaView>
     </LinearGradient>
   );
 }
 
-function Choice({ icon, colors: c, title, text, onPress }: { icon: keyof typeof Ionicons.glyphMap; colors: [string, string]; title: string; text: string; onPress: () => void }) {
+function Choice({
+  icon,
+  colors: c,
+  title,
+  text,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  colors: [string, string];
+  title: string;
+  text: string;
+  onPress: () => void;
+}) {
   return (
     <PressScale onPress={onPress} style={styles.card}>
       <LinearGradient colors={c} style={styles.cardIcon} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
@@ -64,7 +87,15 @@ const styles = StyleSheet.create({
   brand: { color: colors.text, fontSize: 40, fontWeight: '900', marginTop: 14, letterSpacing: -1 },
   sub: { color: '#22D3EE', fontSize: 13, fontWeight: '800', letterSpacing: 4, marginTop: 2 },
   tag: { color: colors.textDim, fontSize: 15, marginTop: 6, textAlign: 'center' },
-  card: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 14, padding: 18, borderWidth: 1, borderColor: colors.border },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   cardIcon: { width: 56, height: 56, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   cardTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   cardText: { color: colors.textDim, fontSize: 13, marginTop: 4, lineHeight: 18 },

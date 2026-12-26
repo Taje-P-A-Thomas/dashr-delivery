@@ -7,7 +7,17 @@ import type { LatLng } from '../lib/geo';
 export type { MapMarker, MapRoute, MapState } from './LiveMap';
 
 /** Web: the same Leaflet page in a same-origin iframe. */
-export function LiveMap({ state, center, zoom = 14, bottomPad = 320 }: { state: MapState; center: LatLng; zoom?: number; bottomPad?: number }) {
+export function LiveMap({
+  state,
+  center,
+  zoom = 14,
+  bottomPad = 320,
+}: {
+  state: MapState;
+  center: LatLng;
+  zoom?: number;
+  bottomPad?: number;
+}) {
   const frame = useRef<HTMLIFrameElement | null>(null);
   const html = useMemo(() => mapHtml(center, zoom, bottomPad), []);
   const json = JSON.stringify(state);
@@ -21,14 +31,21 @@ export function LiveMap({ state, center, zoom = 14, bottomPad = 320 }: { state: 
 
   useEffect(push, [json]);
   useEffect(() => {
-    const onMsg = (e: MessageEvent) => { if (e.data === 'parcelwise-map-ready') push(); };
+    const onMsg = (e: MessageEvent) => {
+      if (e.data === 'parcelwise-map-ready') push();
+    };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
   }, []);
 
   return (
     <View style={StyleSheet.absoluteFill}>
-      {createElement('iframe', { ref: frame, srcDoc: html, title: 'Live map', style: { border: 0, width: '100%', height: '100%', background: '#0E0F17' } })}
+      {createElement('iframe', {
+        ref: frame,
+        srcDoc: html,
+        title: 'Live map',
+        style: { border: 0, width: '100%', height: '100%', background: '#0E0F17' },
+      })}
     </View>
   );
 }

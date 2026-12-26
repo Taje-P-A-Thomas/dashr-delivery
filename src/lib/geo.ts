@@ -12,7 +12,8 @@ export function distance(a: LatLng, b: LatLng) {
 
 export function bearing(a: LatLng, b: LatLng) {
   const y = Math.sin(rad(b[1] - a[1])) * Math.cos(rad(b[0]));
-  const x = Math.cos(rad(a[0])) * Math.sin(rad(b[0])) - Math.sin(rad(a[0])) * Math.cos(rad(b[0])) * Math.cos(rad(b[1] - a[1]));
+  const x =
+    Math.cos(rad(a[0])) * Math.sin(rad(b[0])) - Math.sin(rad(a[0])) * Math.cos(rad(b[0])) * Math.cos(rad(b[1] - a[1]));
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
