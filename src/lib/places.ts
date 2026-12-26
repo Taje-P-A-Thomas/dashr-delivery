@@ -25,7 +25,7 @@ export const jobs: Job[] = [
     kind: 'food',
     title: 'Jerk chicken bowl ×2',
     merchant: 'Island Bowl Kitchen',
-    items: ['Jerk chicken bowl', 'Jerk chicken bowl', 'Sorrel (large)'],
+    items: ['Jerk chicken bowl ×2', 'Sorrel (large)'],
     pickupName: 'Island Bowl Kitchen · Hope Rd',
     dropName: 'Office · Knutsford Blvd, New Kingston',
     toPickup: [[18.0120, -76.7976], [18.0122, -76.7958], [18.0124, -76.794], [18.0126, -76.7922], [18.0128, -76.7905], [18.0130, -76.789], [18.0131, -76.7874]],
@@ -66,3 +66,8 @@ export const couriers = [
   { name: 'Kerry-Ann Lewis', vehicle: 'Toyota Axio · car', plate: '7712 KX', rating: 4.8, gradient: 1 },
   { name: 'Dwayne Brown', vehicle: 'Yamaha NMAX · scooter', plate: 'PX 9930', rating: 4.95, gradient: 2 },
 ];
+
+/** "Ackee (can) ×2" counts as 2, so the item count matches the list. */
+export function itemCount(items: string[]) {
+  return items.reduce((n, it) => n + (Number(/×\s*(\d+)\s*$/.exec(it)?.[1]) || 1), 0);
+}

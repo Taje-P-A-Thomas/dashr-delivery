@@ -9,7 +9,7 @@ import { Avatar } from '../../../components/Avatar';
 import { LiveMap, type MapState } from '../../../components/LiveMap';
 import { fmtDistance, fmtMinutes, remaining, routeLength } from '../../../lib/geo';
 import { STATUS_LABEL, etaMinutes } from '../../../lib/orderUi';
-import { couriers } from '../../../lib/places';
+import { couriers, itemCount } from '../../../lib/places';
 import { DEMO_FACTOR, courierPosition, fullRoute, jobById, useDelivery } from '../../../lib/store';
 import { colors } from '../../../lib/theme';
 
@@ -130,7 +130,7 @@ export default function Track() {
 
           <Pressable onPress={() => setShowItems((v) => !v)} style={styles.items}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={styles.itemsTitle}>{job.merchant} · {job.items.length} items</Text>
+              <Text style={styles.itemsTitle}>{job.merchant} · {itemCount(job.items)} {itemCount(job.items) === 1 ? 'item' : 'items'}</Text>
               <Ionicons name={showItems ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textDim} />
             </View>
             {showItems && (

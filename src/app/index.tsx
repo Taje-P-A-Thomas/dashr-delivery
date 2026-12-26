@@ -14,9 +14,11 @@ export default function Welcome() {
       <SafeAreaView style={styles.wrap}>
         <FadeIn style={{ alignItems: 'center' }}>
           <RNImage source={require('../../assets/logo.png')} style={styles.logo} accessibilityLabel="Parcelwise Courier logo" />
-          <Text style={styles.brand}>Parcelwise</Text>
-          <Text style={styles.sub}>COURIER</Text>
-          <Text style={styles.tag}>Live delivery tracking for Parcelwise couriers and customers.</Text>
+          <View accessible accessibilityRole="header" accessibilityLabel="Parcelwise Courier" style={{ alignItems: 'center' }}>
+            <Text style={styles.brand}>Parcelwise</Text>
+            <Text style={styles.sub}>COURIER</Text>
+          </View>
+          <Text style={styles.tag}>Live delivery tracking from Parcelwise Courier, for customers and couriers.</Text>
         </FadeIn>
 
         <FadeIn delay={150} style={{ gap: 14 }}>
