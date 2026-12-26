@@ -25,7 +25,7 @@ export default function Courier() {
   const [me, setMe] = useState<LatLng | null>(null);
   const [gpsMsg, setGpsMsg] = useState('');
   const [recenter, setRecenter] = useState(0);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     if (!offer) return;
