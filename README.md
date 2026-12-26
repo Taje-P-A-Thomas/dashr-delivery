@@ -1,5 +1,7 @@
 # Parcelwise Courier · live delivery tracking (concept app)
 
+![CI](https://github.com/Taje-P-A-Thomas/dashr-delivery/actions/workflows/ci.yml/badge.svg)
+
 The courier and tracking app for Parcelwise, Taje Thomas's concept courier brand. It was called Dashr until December 2026.
 
 Live web version: https://parcelwise-courier.vercel.app
@@ -118,3 +120,7 @@ eas build -p ios --profile preview
 ```
 
 `eas build` asks you to sign in to your Apple developer account and creates the certificates. When the build finishes, open its link on the iPhone to install. For TestFlight or the App Store, use `--profile production` and then `eas submit -p ios`.
+
+## Checks
+`npm test` runs the unit tests, `npm run lint` and `npm run format:check` run ESLint and Prettier, and `npm run typecheck` runs TypeScript.
+GitHub Actions runs all four on every push to main (the CI badge above).
