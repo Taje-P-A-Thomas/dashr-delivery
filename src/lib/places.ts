@@ -13,7 +13,7 @@ export type Job = {
   toPickup: LatLng[];
   /** pickup → drop-off */
   toDrop: LatLng[];
-  fee: number; // JMD
+  /** Suggested tip in JMD; the delivery fee itself is worked out from the route (see pricing.ts). */
   tip: number;
 };
 
@@ -48,7 +48,6 @@ export const jobs: Job[] = [
       [18.0066, -76.7855],
       [18.0058, -76.7856],
     ],
-    fee: 650,
     tip: 300,
   },
   {
@@ -79,7 +78,6 @@ export const jobs: Job[] = [
       [18.0196, -76.746],
       [18.0186, -76.7445],
     ],
-    fee: 500,
     tip: 0,
   },
   {
@@ -110,7 +108,6 @@ export const jobs: Job[] = [
       [18.0065, -76.75],
       [18.006, -76.748],
     ],
-    fee: 800,
     tip: 500,
   },
 ];
@@ -120,6 +117,12 @@ export const couriers = [
   { name: 'Kerry-Ann Lewis', vehicle: 'Toyota Axio · car', plate: '7712 KX', rating: 4.8, gradient: 1 },
   { name: 'Dwayne Brown', vehicle: 'Yamaha NMAX · scooter', plate: 'PX 9930', rating: 4.95, gradient: 2 },
 ];
+
+/** Both legs as one line: courier start → pickup → drop-off, without repeating the pickup point. */
+export const fullRoute = (j: Job): LatLng[] => [...j.toPickup, ...j.toDrop.slice(1)];
+export const jobById = (id: string) => jobs.find((j) => j.id === id)!;
+export const findJob = (id: string): Job | undefined => jobs.find((j) => j.id === id);
+export const pickupPoint = (j: Job): LatLng => j.toPickup[j.toPickup.length - 1];
 
 /** "Ackee (can) ×2" counts as 2, so the item count matches the list. */
 export function itemCount(items: string[]) {

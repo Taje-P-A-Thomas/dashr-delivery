@@ -1,14 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image as RNImage, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSession } from '../lib/session';
 import { colors } from '../lib/theme';
 import { FadeIn, PressScale } from '../components/Motion';
-import { Image as RNImage } from 'react-native';
 
 export default function Welcome() {
   const router = useRouter();
+  const { user, server } = useSession();
+  const account =
+    server === 'offline'
+      ? 'Offline · everything saves on this phone'
+      : user
+        ? `Signed in as ${user.name}${user.isDemo ? ' (demo)' : ''}`
+        : 'Sign in or try a demo account';
   return (
     <LinearGradient colors={['#0F2A2E', colors.bg, colors.bg]} style={{ flex: 1 }}>
       <SafeAreaView style={styles.wrap}>
@@ -45,6 +52,25 @@ export default function Welcome() {
             text="Go online, accept jobs and navigate pickup to drop-off."
             onPress={() => router.push('/courier')}
           />
+          {user?.role === 'admin' ? (
+            <Choice
+              icon="grid"
+              colors={['#FBBF24', '#F97316']}
+              title="I'm dispatching"
+              text="Every live job, reassign couriers, cancel orders."
+              onPress={() => router.push('/dispatch')}
+            />
+          ) : null}
+          <Pressable
+            onPress={() => router.push('/account')}
+            style={styles.account}
+            accessibilityRole="button"
+            accessibilityLabel={`${account}. Open account`}
+          >
+            <Ionicons name="person-circle-outline" size={20} color={colors.accent2} />
+            <Text style={styles.accountText}>{account}</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+          </Pressable>
         </FadeIn>
         <Text style={styles.note}>
           Concept app by Taje Thomas · Kingston, Jamaica sample data · demo runs 8× faster
@@ -68,7 +94,12 @@ function Choice({
   onPress: () => void;
 }) {
   return (
-    <PressScale onPress={onPress} style={styles.card}>
+    <PressScale
+      onPress={onPress}
+      style={styles.card}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${text}`}
+    >
       <LinearGradient colors={c} style={styles.cardIcon} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
         <Ionicons name={icon} size={28} color="#fff" />
       </LinearGradient>
@@ -100,4 +131,16 @@ const styles = StyleSheet.create({
   cardTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   cardText: { color: colors.textDim, fontSize: 13, marginTop: 4, lineHeight: 18 },
   note: { color: colors.textMuted, fontSize: 12, textAlign: 'center' },
+  account: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 14,
+  },
+  accountText: { color: colors.text, fontSize: 14, fontWeight: '600' },
 });

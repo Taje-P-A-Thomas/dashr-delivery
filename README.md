@@ -6,7 +6,7 @@ The courier and tracking app for Parcelwise, Taje Thomas's concept courier brand
 
 Live web version: https://parcelwise-courier.vercel.app
 
-A two-sided delivery app for **Android, iPhone and web** from one React Native codebase: customers watch their order move on a live map, couriers accept jobs and navigate pickup to drop-off.
+A full-stack, three-sided delivery app for **Android, iPhone and web** from one React Native codebase: customers order and watch the courier move on a live map, couriers claim jobs from a shared job board and navigate pickup to drop-off, and dispatchers see every live job and reassign it. Orders, prices, courier locations and earnings live in Postgres behind Vercel functions; with no connection the app keeps working on the phone.
 Concept project by **Taje Thomas**. Merchants, couriers and orders are made up; the map, GPS and routing maths are real. Sample data is set in Kingston, Jamaica.
 
 | Customer tracking | Courier request | Courier navigation |
@@ -14,19 +14,30 @@ Concept project by **Taje Thomas**. Merchants, couriers and orders are made up; 
 | ![Track](docs/screenshots/04-track-way.png) | ![Offer](docs/screenshots/06-courier-offer.png) | ![Navigate](docs/screenshots/07-courier-nav.png) |
 
 ## Features
+**Full stack (Dec 2026)**
+- **Accounts:** email and password sign-up and sign-in (customer or courier), one-tap demo customer, demo courier and demo dispatcher, sign out. Passwords are hashed with scrypt and a per-user salt; sessions are random tokens of which the server keeps only a SHA-256 hash, for 30 days. Sign-in is limited to 10 tries per network per 10 minutes.
+- **Server-priced orders:** the delivery fee is worked out on the server from the route (a start fee by kind plus a rate per kilometre for each leg); the price the app shows comes from the same code, but the server never trusts a price sent to it. Tips are fixed choices, and a customer can have three deliveries on the go.
+- **Courier job board:** open orders any signed-in courier can claim. Claiming is atomic (one `UPDATE … WHERE status = 'placed'` plus a unique index that allows one live job per courier), so two couriers can never take the same job. Status updates go picked up → on the way (set by the server when the courier leaves the store) → delivered, which needs a proof-of-delivery note. Couriers can hand back a job they haven't collected.
+- **Live tracking from the server:** the courier's phone sends its position every 2 seconds; the customer's tracking screen polls for the latest one and keeps the same live map. An order no courier claims within 20 seconds goes to one of three demo couriers, whose position the server (and the phone, between polls) works out from the time since they took the job.
+- **Order history** for customers and couriers, 20 at a time, plus today's earnings and tips for couriers, and ratings that feed each courier's average.
+- **Dispatcher view:** every live job with its status, courier and auto-dispatch countdown; reassign to any courier (a demo courier carries on from where the job is), put a job back on the board, or cancel it. The demo dispatcher is sandboxed to demo orders.
+- **Works offline:** if the server can't be reached (or you're signed out), everything runs on the phone as before and the screen says "Offline: saved on this phone".
+- **Colour with meaning:** one cyan for every next step, green to confirm and for delivered, amber for waiting, red only for cancel and errors, slate for secondary actions; every pair meets WCAG AA, and every tap target is at least 44 points.
+
+**App**
 - **Maps and reloads:** free OpenStreetMap tiles (no key, no watermark), dark-styled to match the app; an order survives a reload or app restart and catches up on the time the app was closed.
 - **Design:** Squared-off utility style with a new parcel-and-route logo. New app icon, splash screen and web icon to match (Dec 2026).
 - **Motion:** screens slide in, lists and cards ease in one after another, and buttons spring under your finger.
-- **Accessibility:** every text colour meets WCAG AA contrast, every input, switch and photo has a label a screen reader can read, tap targets are at least 32 points, and no text is smaller than 11 points. Checked with axe-core during development.
+- **Accessibility:** every text colour meets WCAG AA contrast, every input, switch and photo has a label a screen reader can read, tap targets are at least 44 points, and no text is smaller than 11 points. Checked with axe-core during development.
 **Customer**
-- Order food, groceries or a parcel in one tap
+- Order food, groceries or a parcel in one tap, priced from the route
 - Live map: courier marker glides along the route and turns with the road, remaining route highlighted (amber to the store, cyan to you)
 - ETA and distance that count down, a 4-step progress tracker, courier card with vehicle, plate and rating
 - Push notifications at each stage (courier assigned, picked up, arrived) plus haptics
-- Confirm delivery and rate the courier; history is saved on the device
+- See the courier's proof-of-delivery note and rate them; history is saved to your account (or on the phone when signed out)
 
 **Courier**
-- Go online/offline, incoming job requests with a 20-second countdown, payout, distance and both stops
+- Go online/offline; signed in, a live job board to claim from (with each job's payout and drop-off distance), signed out, simulated requests with a 20-second countdown
 - Turn-by-turn style flow: head to pickup → collect (checklist) → deliver → complete, with earnings and tips for the day
 - Real GPS: your phone's position is shown as the blue dot (expo-location), recenter button
 - Auto-drive demo mode moves the courier for you; switch it off to step through manually
@@ -40,28 +51,77 @@ Concept project by **Taje Thomas**. Merchants, couriers and orders are made up; 
 | Location | expo-location (`watchPositionAsync`) |
 | Simulation | `DeliveryProvider`: a 4 Hz engine that moves couriers along polylines (haversine distance, bearing, interpolation in `lib/geo.ts`) |
 | Native APIs | expo-notifications, expo-haptics |
-| Storage | AsyncStorage (order history, earnings) |
+| Server | Vercel functions in `api/` (TypeScript, web `Request`/`Response`), shared logic in `server/` |
+| Database | Postgres (free Neon on Vercel) through `pg`; schema and seed created on first use |
+| Storage on the phone | AsyncStorage (session, offline orders and earnings) |
 | Builds | GitHub Actions APK workflow, EAS profiles, static web export (Vercel) |
 
 ## Architecture
 ```
-Screens (customer/*, courier/*)
-   │ useDelivery()
-   ▼
-DeliveryProvider ── tick every 250 ms ──► order & courier state machines
-   │                                      placed → to_pickup → at_pickup → on_the_way → arrived → delivered
-   ▼
-LiveMap (state in, JSON out)  ──►  WebView/iframe running Leaflet
-   routes · markers · fit · recenter     window.__apply(state)
+ Phone / browser (Expo app)                     Vercel                         Neon Postgres
+ ───────────────────────────                    ──────                         ─────────────
+ Screens ─ useCustomerOrders / useRemoteCourier ─ fetch (Bearer token, 9 s) ─►  api/*.ts ─► server/*.ts ─► users, sessions,
+    │                     └─ polling: tracking 2 s, board 3 s, dispatch 4 s       (prices, rules,          services, orders,
+    │                                                                              ownership checks)        courier_pings,
+    │  offline / signed out                                                                                 auth_rate_hits
+    ▼
+ DeliveryProvider (on-device simulation, AsyncStorage)
+    ▼
+ LiveMap (state in) ──► WebView/iframe running Leaflet
 ```
-The map is a pure "state in" component, so swapping the simulator for a real backend (WebSocket courier positions, a routing API) changes only the provider.
+- `src/lib/api.ts` calls the same origin on the web and https://parcelwise-courier.vercel.app on phones. A network error, a timeout or a 503 (no database) puts the app in on-device mode.
+- `src/lib/pricing.ts`, `progress.ts`, `places.ts` and `geo.ts` are pure and shared: the server imports them to price orders and move demo couriers, the app to show the same numbers.
+- The map is still a pure "state in" component; server positions feed it exactly like the simulator does.
+
+## Data model
+| Table | What it holds |
+|---|---|
+| `users` | email (unique), name, role (`customer`, `courier`, `admin`), scrypt hash and salt, `is_demo`, courier vehicle, plate and starting rating |
+| `sessions` | SHA-256 of each session token, user, expiry (30 days; 1 day for demo accounts) |
+| `auth_rate_hits` | sign-in, sign-up and demo attempts per hashed network address per 10-minute window |
+| `services` | the catalogue (seeded from `src/lib/places.ts`): kind, merchant, items, both route legs, suggested tip |
+| `orders` | customer, service, courier, status, mode (`live` courier or `bot` demo courier), fee, tip, total, courier payout, distance, note, proof note, rating, timestamps. Checks: total = fee + tip, a delivered order has a proof note, an assigned order has a courier; partial unique index: one live job per courier |
+| `courier_pings` | order, courier, latitude, longitude, heading, metres along the route, time (the newest 200 per order are kept) |
+
+## API
+All replies are JSON; errors are `{ error, message, fields? }` with a message the app shows as is.
+| Route | What it does |
+|---|---|
+| `GET /api/health` | 200 when the database answers, 503 when it isn't set up |
+| `GET /api/auth` | the signed-in user |
+| `POST /api/auth` | `action`: `signup` (email, password, name, role), `signin`, `demo` (role), `signout` |
+| `GET /api/catalogue` | what can be ordered, with the server's fee |
+| `GET /api/orders?before=` | your orders (customer) or jobs (courier), newest first, 20 a page |
+| `POST /api/orders` | place an order: `serviceId`, optional `tip`, `note` |
+| `GET /api/order?id=` | one order with the courier and their latest position (tracking polls this) |
+| `POST /api/order` | `cancel` (until claimed) or `rate` (1 to 5, once delivered) |
+| `GET /api/jobs` | courier: open jobs, your live job, today's earnings |
+| `POST /api/jobs` | courier: `claim`, `status` (`picked_up`, `on_the_way`, `delivered` + `proofNote`), `ping`, `release` |
+| `GET /api/dispatch` | dispatcher: live jobs, couriers with their load, today's counts |
+| `POST /api/dispatch` | dispatcher: `reassign` (`courierId`, or `null` for the board), `cancel` |
+
+## Environment variables
+| Name | Where | Purpose |
+|---|---|---|
+| `DATABASE_URL` | Vercel (set), local | Postgres connection string. Without it the API answers 503 and the app runs on the phone |
+| `ADMIN_EMAILS` | Vercel, optional | comma-separated emails that become dispatchers when they sign up |
+| `TEST_DATABASE_URL` | local, CI | Postgres for the server tests; they are skipped when it's missing |
+
+See `.env.example`.
 
 ## Run it
 ```bash
 npm install
-npx expo start          # scan the QR code with Expo Go
-npx expo start --web
+npx expo start          # scan the QR code with Expo Go (phones use the live API)
+npx expo start --web    # web dev server; with no API there, the app runs on the device
 ```
+With the API and a local Postgres:
+```bash
+createdb parcelwise
+npm run build:web
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/parcelwise npm run dev:server   # http://localhost:3000
+```
+`scripts/dev-server.mjs` serves `dist/` and runs the `api/` functions the way Vercel does; the tables and demo accounts are created on the first request.
 The map tiles load from the internet; with no connection the map shows a grid and the routes still draw.
 
 ## Installable builds
@@ -70,12 +130,18 @@ The map tiles load from the internet; with no connection the map shows a grid an
 
 ## Layout
 ```
-src/app/index.tsx               choose customer or courier
-src/app/customer/               home, track/[id]
-src/app/courier/index.tsx       online, requests, navigation, earnings
-src/components/LiveMap*.tsx     Leaflet bridge (native + web)
-src/lib/                        geo maths, simulation store, places, notifications
+api/                            Vercel functions: auth, catalogue, orders, order, jobs, dispatch, health
+server/                         db pool, schema + seed, auth, orders, courier, dispatch, demo couriers, demo tidying
+src/app/index.tsx               choose customer, courier (or dispatcher), account
+src/app/account.tsx             sign in, create account, one-tap demo accounts
+src/app/customer/               home (order, live, history), track/[id] (phone or server order)
+src/app/courier/index.tsx       online, job board or simulated requests, navigation, proof of delivery, earnings
+src/app/dispatch.tsx            dispatcher board
+src/components/                 buttons, mode banner, state views, map, track/, courier/, dispatch/
+src/lib/                        api client, session, polling, pricing, progress, geo, places, simulation store
 scripts/build-leaflet.js        inlines Leaflet so no CDN is needed
+scripts/dev-server.mjs          local stand-in for Vercel (static files + api/)
+tests/                          unit tests; tests/server runs the real api/ handlers against Postgres
 ```
 
 ## Try it on any phone
@@ -122,8 +188,12 @@ eas build -p ios --profile preview
 `eas build` asks you to sign in to your Apple developer account and creates the certificates. When the build finishes, open its link on the iPhone to install. For TestFlight or the App Store, use `--profile production` and then `eas submit -p ios`.
 
 ## Checks
-`npm test` runs the unit tests, `npm run lint` and `npm run format:check` run ESLint and Prettier, and `npm run typecheck` runs TypeScript.
-GitHub Actions runs all four on every push to main (the CI badge above).
+`npm test` runs the unit tests and, when `TEST_DATABASE_URL` is set, the server tests (accounts, rate limits, pricing, two couriers claiming at once, ownership, the full delivery flow, demo couriers, dispatch and its sandbox), each file in its own schema. `npm run lint` and `npm run format:check` run ESLint and Prettier, and `npm run typecheck` runs TypeScript.
+GitHub Actions runs all four on every push to main with a Postgres 16 service, so the server tests run there too (the CI badge above).
+
+```bash
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm test
+```
 
 ## Licence
 

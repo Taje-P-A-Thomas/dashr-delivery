@@ -10,7 +10,7 @@ describe('demo delivery data', () => {
     assert.equal(jobs.length, 3);
     for (const j of jobs) {
       assert.deepEqual(j.toPickup.at(-1), j.toDrop[0], `${j.id} pickup should join`);
-      assert.ok(j.fee > 0 && j.tip >= 0);
+      assert.ok(j.tip >= 0);
       for (const [lat, lng] of [...j.toPickup, ...j.toDrop]) {
         assert.ok(
           Math.abs(lat - CITY_CENTER[0]) < 0.1 && Math.abs(lng - CITY_CENTER[1]) < 0.1,
@@ -57,6 +57,7 @@ describe('order ETA', () => {
       'on_the_way',
       'arrived',
       'delivered',
+      'cancelled',
     ]);
   });
 

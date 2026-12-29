@@ -1,13 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { type LatLng, pointAt, routeLength } from './geo';
+import { pointAt, routeLength } from './geo';
 import { notify, setupNotifications } from './notify';
-import { couriers, jobs, type Job } from './places';
+import { couriers, fullRoute, jobById, jobs, type Job } from './places';
+import { quote } from './pricing';
+import { DEMO_FACTOR, DWELL, SPEED } from './sim';
 
-export const SPEED = 7; // metres per second (~25 km/h through town)
-export const DEMO_FACTOR = 8; // the demo plays 8x faster than real life
-const DWELL = 5; // seconds at the pickup (demo time)
+export { DEMO_FACTOR, SPEED, fullRoute, jobById };
 
 export type OrderStatus = 'placed' | 'to_pickup' | 'at_pickup' | 'on_the_way' | 'arrived' | 'delivered';
 export type Order = {
@@ -25,9 +25,6 @@ export type Order = {
 export type CourierPhase = 'to_pickup' | 'at_pickup' | 'to_drop' | 'at_drop';
 export type CourierJob = { jobId: string; phase: CourierPhase; metres: number; acceptedAt: number };
 export type Offer = { jobId: string; expiresAt: number };
-
-export const fullRoute = (j: Job): LatLng[] => [...j.toPickup, ...j.toDrop.slice(1)];
-export const jobById = (id: string) => jobs.find((j) => j.id === id)!;
 
 type Store = {
   orders: Order[];
@@ -191,7 +188,7 @@ export function DeliveryProvider({ children }: { children: ReactNode }) {
       const j = jobs[lastJob.current];
       setOffer({ jobId: j.id, expiresAt: Date.now() + 20000 });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
-      notify('New delivery request', `${j.merchant} · J$${(j.fee + j.tip).toLocaleString()}`);
+      notify('New delivery request', `${j.merchant} · J$${quote(j).courierPayout.toLocaleString()}`);
     }, 3500);
     return () => clearTimeout(t);
   }, [online, active, offer]);
@@ -235,7 +232,7 @@ export function DeliveryProvider({ children }: { children: ReactNode }) {
       if (a.phase === 'to_pickup') return { ...a, phase: 'at_pickup', metres: routeLength(job.toPickup) };
       if (a.phase === 'at_pickup') return { ...a, phase: 'to_drop' };
       if (a.phase === 'to_drop') return { ...a, phase: 'at_drop', metres: routeLength(fullRoute(job)) };
-      setEarnings((e) => ({ today: e.today + job.fee + job.tip, trips: e.trips + 1, tips: e.tips + job.tip }));
+      setEarnings((e) => ({ today: e.today + quote(job).courierPayout, trips: e.trips + 1, tips: e.tips + job.tip }));
       return null;
     });
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});

@@ -14,6 +14,23 @@ export const colors = {
   warning: '#FBBF24',
 };
 
+/**
+ * Colour roles (colour psychology inside the Parcelwise palette). Every pair meets WCAG AA (4.5:1 or more):
+ * - primary: the one call-to-action colour, the brand cyan with deep teal text (8.8:1)
+ * - success: green for confirmed and delivered (8.2:1)
+ * - pending: amber for waiting and needs-attention (10:1)
+ * - danger: red only for errors and destructive actions (6.7:1)
+ * - neutral: calm slate for secondary actions
+ */
+export const tone = {
+  primary: { bg: '#22D3EE', text: '#04262E' },
+  success: { bg: '#34D399', text: '#06281D' },
+  pending: { bg: '#FBBF24', text: '#2A1A00' },
+  danger: { bg: '#F87171', text: '#2A0707' },
+  neutral: { bg: '#1E1E33', text: '#F4F4FB' },
+} as const;
+export type Tone = keyof typeof tone;
+
 export const gradients: [string, string][] = [
   ['#7C5CFF', '#22D3EE'],
   ['#F472B6', '#FB923C'],

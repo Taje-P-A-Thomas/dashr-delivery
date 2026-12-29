@@ -1,15 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { fmtMinutes, routeLength } from '../../lib/geo';
 import { listLabel } from '../../lib/format';
-import { jobs } from '../../lib/places';
-import { DEMO_FACTOR, SPEED, fullRoute, jobById, useDelivery, type Order } from '../../lib/store';
+import { fullRoute, jobById, jobs } from '../../lib/places';
+import { money, quote } from '../../lib/pricing';
+import { DEMO_FACTOR } from '../../lib/sim';
 import { colors } from '../../lib/theme';
 import { STATUS_LABEL, etaMinutes } from '../../lib/orderUi';
+import { useCustomerOrders } from '../../lib/useCustomerOrders';
+import { ActionButton } from '../../components/ActionButton';
 import { FadeIn, PressScale } from '../../components/Motion';
+import { ModeBanner } from '../../components/ModeBanner';
+import { InlineError, Loading } from '../../components/StateViews';
 
 const KIND: Record<string, { icon: keyof typeof Ionicons.glyphMap; colors: [string, string]; label: string }> = {
   food: { icon: 'fast-food', colors: ['#F59E0B', '#F97316'], label: 'Food' },
@@ -19,24 +24,52 @@ const KIND: Record<string, { icon: keyof typeof Ionicons.glyphMap; colors: [stri
 
 export default function CustomerHome() {
   const router = useRouter();
-  const { orders, placeOrder } = useDelivery();
-  const activeOrders = orders.filter((o) => o.status !== 'delivered');
-  const past = orders.filter((o) => o.status === 'delivered');
+  const {
+    synced,
+    live: activeOrders,
+    past,
+    loading,
+    error,
+    place,
+    placing,
+    loadMore,
+    loadingMore,
+  } = useCustomerOrders();
 
-  const order = (jobId: string) => router.push(`/customer/track/${placeOrder(jobId)}`);
+  const order = (jobId: string) => {
+    if (placing) return;
+    place(jobId)
+      .then((id) => router.push(`/customer/track/${id}`))
+      .catch(() => {});
+  };
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
       <ScrollView contentContainerStyle={styles.wrap}>
         <View style={styles.top}>
-          <Pressable onPress={() => router.back()} hitSlop={12}>
+          <Pressable
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            style={styles.icon}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+          >
             <Ionicons name="chevron-back" size={26} color={colors.text} />
           </Pressable>
           <View style={styles.loc}>
             <Ionicons name="location" size={14} color={colors.accent2} />
             <Text style={styles.locText}>New Kingston</Text>
           </View>
-          <View style={{ width: 26 }} />
+          <Pressable
+            onPress={() => router.push('/account')}
+            style={styles.icon}
+            accessibilityRole="button"
+            accessibilityLabel="Account"
+          >
+            <Ionicons name="person-circle-outline" size={26} color={colors.text} />
+          </Pressable>
+        </View>
+        <View style={{ marginTop: 14 }}>
+          <ModeBanner role="customer" />
         </View>
         <Text style={styles.h1}>What can we bring you?</Text>
 
@@ -45,17 +78,31 @@ export default function CustomerHome() {
             const k = KIND[j.kind];
             return (
               <FadeIn key={j.id} index={i} style={{ flex: 1 }}>
-                <PressScale onPress={() => order(j.id)} style={styles.cat} scaleTo={0.94}>
+                <PressScale
+                  onPress={() => order(j.id)}
+                  style={styles.cat}
+                  scaleTo={0.94}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Order ${k.label.toLowerCase()} from ${j.merchant}, ${money(quote(j).total)}`}
+                  accessibilityState={{ busy: placing === j.id }}
+                >
                   <LinearGradient colors={k.colors} style={styles.catIcon} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
-                    <Ionicons name={k.icon} size={26} color="#fff" />
+                    {placing === j.id ? (
+                      <ActivityIndicator color="#fff" />
+                    ) : (
+                      <Ionicons name={k.icon} size={26} color="#fff" />
+                    )}
                   </LinearGradient>
                   <Text style={styles.catLabel}>{k.label}</Text>
+                  <Text style={styles.catPrice}>{money(quote(j).fee)}</Text>
                 </PressScale>
               </FadeIn>
             );
           })}
         </View>
 
+        <InlineError message={error} />
+        {loading && <Loading label={synced ? 'Loading your orders' : 'Opening your saved orders'} />}
         {activeOrders.length > 0 && <Text style={styles.section}>Live now</Text>}
         {activeOrders.map((o) => {
           const j = jobById(o.jobId);
@@ -63,7 +110,13 @@ export default function CustomerHome() {
           const total = routeLength(fullRoute(j));
           const pct = Math.min(1, o.metres / total);
           return (
-            <Pressable key={o.id} onPress={() => router.push(`/customer/track/${o.id}`)} style={styles.live}>
+            <Pressable
+              key={o.id}
+              onPress={() => router.push(`/customer/track/${o.id}`)}
+              style={styles.live}
+              accessibilityRole="button"
+              accessibilityLabel={`${j.merchant}: ${STATUS_LABEL[o.status]}. Open tracking`}
+            >
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <LinearGradient colors={k.colors} style={styles.liveIcon}>
                   <Ionicons name={k.icon} size={20} color="#fff" />
@@ -95,6 +148,8 @@ export default function CustomerHome() {
             key={j.id}
             onPress={() => order(j.id)}
             style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surface2 }]}
+            accessibilityRole="button"
+            accessibilityLabel={`Order ${j.title} from ${j.merchant}, ${money(quote(j).total)} with tip`}
           >
             <View style={[styles.rowIcon, { backgroundColor: KIND[j.kind].colors[0] + '26' }]}>
               <Ionicons name={KIND[j.kind].icon} size={20} color={KIND[j.kind].colors[0]} />
@@ -102,30 +157,48 @@ export default function CustomerHome() {
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Text style={styles.rowTitle}>{j.title}</Text>
               <Text style={styles.rowSub} numberOfLines={1}>
-                {j.merchant} · ~{fmtMinutes(routeLength(fullRoute(j)) / SPEED / 60 + 3)}
+                {j.merchant} · ~{fmtMinutes(quote(j).minutes)}
               </Text>
             </View>
-            <Text style={styles.price}>J${j.fee.toLocaleString()}</Text>
+            <Text style={styles.price}>{money(quote(j).fee)}</Text>
           </Pressable>
         ))}
 
         {past.length > 0 && <Text style={styles.section}>Past deliveries</Text>}
-        {past.slice(0, 6).map((o) => {
+        {past.map((o) => {
           const j = jobById(o.jobId);
+          const cancelled = o.status === 'cancelled';
           return (
-            <View key={o.id} style={styles.row}>
-              <Ionicons name="checkmark-circle" size={26} color={colors.success} />
+            <Pressable
+              key={o.id}
+              style={styles.row}
+              onPress={() => router.push(`/customer/track/${o.id}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`${j.merchant}, ${cancelled ? 'cancelled' : 'delivered'} ${listLabel(o.deliveredAt || o.placedAt)}`}
+            >
+              <Ionicons
+                name={cancelled ? 'close-circle' : 'checkmark-circle'}
+                size={26}
+                color={cancelled ? colors.textMuted : colors.success}
+              />
               <View style={{ flex: 1, marginLeft: 12 }}>
                 <Text style={styles.rowTitle}>{j.merchant}</Text>
-                <Text style={styles.rowSub}>{listLabel(o.deliveredAt || o.placedAt)}</Text>
+                <Text style={styles.rowSub}>
+                  {cancelled ? 'Cancelled · ' : ''}
+                  {listLabel(o.deliveredAt || o.placedAt)} · {money(o.total)}
+                </Text>
               </View>
               {o.rating ? <Text style={{ color: colors.warning }}>{'★'.repeat(o.rating)}</Text> : null}
-            </View>
+            </Pressable>
           );
         })}
+        {loadMore && (
+          <ActionButton label="Show older orders" tone="neutral" compact busy={loadingMore} onPress={loadMore} />
+        )}
         <Text style={styles.foot}>
-          Simulated couriers move {DEMO_FACTOR}× faster than real time so you can watch a full delivery in about a
-          minute.
+          {synced
+            ? `Your orders are saved to your account. If no courier claims one within 20 seconds, a demo courier takes it and moves ${DEMO_FACTOR}× faster than real time.`
+            : `Simulated couriers move ${DEMO_FACTOR}× faster than real time so you can watch a full delivery in about a minute.`}
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -135,6 +208,7 @@ export default function CustomerHome() {
 const styles = StyleSheet.create({
   wrap: { padding: 20, paddingBottom: 40, maxWidth: 640, width: '100%', alignSelf: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   loc: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -157,6 +231,7 @@ const styles = StyleSheet.create({
   },
   catIcon: { width: 54, height: 54, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   catLabel: { color: colors.text, fontWeight: '700', marginTop: 10 },
+  catPrice: { color: colors.textDim, fontSize: 12, marginTop: 2 },
   section: {
     color: colors.textMuted,
     fontSize: 12,
