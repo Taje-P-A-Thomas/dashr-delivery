@@ -2,6 +2,7 @@
 //   npm run build:web
 //   DATABASE_URL=postgres://... npm run dev:server     (then open http://localhost:3000)
 import { createReadStream, existsSync, statSync } from 'node:fs';
+import { Buffer } from 'node:buffer';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
