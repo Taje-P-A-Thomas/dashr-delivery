@@ -9,6 +9,27 @@ Live web version: https://parcelwise-courier.vercel.app
 A full-stack, three-sided delivery app for **Android, iPhone and web** from one React Native codebase: customers order and watch the courier move on a live map, couriers claim jobs from a shared job board and navigate pickup to drop-off, and dispatchers see every live job and reassign it. Orders, prices, courier locations and earnings live in Postgres behind Vercel functions; with no connection the app keeps working on the phone.
 Concept project by **Taje Thomas**. Merchants, couriers and orders are made up; the map, GPS and routing maths are real. Sample data is set in Kingston, Jamaica.
 
+## Screenshots
+
+From the live web version, December 2026.
+
+| Customer | Live tracking |
+|---|---|
+| ![Customer home: order food, parcels or groceries and see the live order](docs/screenshots/customer.jpg) | ![Live tracking: the courier on the map with route, ETA and steps](docs/screenshots/tracking.jpg) |
+| Customer home: order food, parcels or groceries and see the live order | Live tracking: the courier on the map with route, ETA and steps |
+
+| Sign in | Courier |
+|---|---|
+| ![Sign in to sync, or try the demo customer, courier or dispatcher](docs/screenshots/sign-in.jpg) | ![Courier screen: earnings today and Go online](docs/screenshots/courier-map.jpg) |
+| Sign in to sync, or try the demo customer, courier or dispatcher | Courier screen: earnings today and Go online |
+
+| Dispatcher |
+|---|
+| ![Dispatcher screen (demo): waiting, moving and delivered today](docs/screenshots/dispatch.jpg) |
+| Dispatcher screen (demo): waiting, moving and delivered today |
+
+On a phone:
+
 | Customer tracking | Courier request | Courier navigation |
 |---|---|---|
 | ![Track](docs/screenshots/04-track-way.png) | ![Offer](docs/screenshots/06-courier-offer.png) | ![Navigate](docs/screenshots/07-courier-nav.png) |
