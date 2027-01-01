@@ -73,7 +73,8 @@ export default function Welcome() {
           </Pressable>
         </FadeIn>
         <Text style={styles.note}>
-          Concept app by Taje Thomas · Kingston, Jamaica sample data · demo runs 8× faster
+          Concept app · Designed and Developed by Tajé Pierre André Thomas · Kingston, Jamaica sample data · demo runs
+          8× faster
         </Text>
       </SafeAreaView>
     </LinearGradient>

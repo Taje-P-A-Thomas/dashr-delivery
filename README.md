@@ -7,7 +7,7 @@ The courier and tracking app for Parcelwise, Taje Thomas's concept courier brand
 Live web version: https://parcelwise-courier.vercel.app
 
 A full-stack, three-sided delivery app for **Android, iPhone and web** from one React Native codebase: customers order and watch the courier move on a live map, couriers claim jobs from a shared job board and navigate pickup to drop-off, and dispatchers see every live job and reassign it. Orders, prices, courier locations and earnings live in Postgres behind Vercel functions; with no connection the app keeps working on the phone.
-Concept project by **Taje Thomas**. Merchants, couriers and orders are made up; the map, GPS and routing maths are real. Sample data is set in Kingston, Jamaica.
+Concept project. Designed and Developed by Tajé Pierre André Thomas. Merchants, couriers and orders are made up; the map, GPS and routing maths are real. Sample data is set in Kingston, Jamaica.
 
 ## Screenshots
 
